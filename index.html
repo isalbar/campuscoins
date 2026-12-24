@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusCoins — Pay. Earn Coins. Flex.</title>
+<meta name="description" content="CampusCoins: student-verified rewards wallet prototype. Verify your college ID, pay mock merchants, earn coins on every transaction, convert 10 coins = ₹1. Simulated demo — no real money.">
+<style>
+:root{
+  --bg:#0d0a1a; --bg2:#17112e; --card:#1e1738; --card2:#251d45;
+  --lime:#c6ff3d; --violet:#8b5cf6; --pink:#ff5ca8; --cyan:#38e1ff; --amber:#ffb020;
+  --ink:#f4f1ff; --muted:#a79fc7; --line:rgba(255,255,255,.09);
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:
+  radial-gradient(600px 400px at 15% -5%,rgba(139,92,246,.35),transparent 60%),
+  radial-gradient(500px 380px at 90% 10%,rgba(198,255,61,.14),transparent 60%),
+  radial-gradient(700px 500px at 50% 110%,rgba(255,92,168,.16),transparent 60%);pointer-events:none;z-index:0}
+a{color:var(--lime)}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:26px;letter-spacing:-.5px}
+.coin-badge{width:46px;height:46px;border-radius:50%;background:conic-gradient(from 210deg,var(--lime),var(--amber),var(--lime));display:grid;place-items:center;color:#1a1400;font-size:22px;font-weight:900;box-shadow:0 0 0 4px rgba(198,255,61,.18),0 10px 26px rgba(198,255,61,.25);animation:spinPulse 5s ease-in-out infinite}
+@keyframes spinPulse{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(8deg) scale(1.06)}}
+.logo span{color:var(--lime)}
+.pill{border:1.5px solid var(--line);background:rgba(255,255,255,.05);padding:8px 14px;border-radius:999px;font-size:13px;color:var(--muted)}
+.pill b{color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start;margin-top:36px}
+@media(max-width:920px){.hero{grid-template-columns:1fr}}
+h1{font-size:clamp(40px,6vw,68px);line-height:.98;letter-spacing:-1.5px;font-weight:900}
+h1 .hl{background:linear-gradient(90deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .hl2{color:var(--pink);font-style:italic}
+.sub{color:var(--muted);font-size:18px;line-height:1.55;margin:18px 0 24px;max-width:560px}
+.stickers{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.sticker{padding:9px 15px;border-radius:999px;font-weight:800;font-size:14px;transform:rotate(-2deg)}
+.sticker:nth-child(2){transform:rotate(1.5deg)} .sticker:nth-child(3){transform:rotate(-1deg)} .sticker:nth-child(4){transform:rotate(2deg)}
+.s-lime{background:var(--lime);color:#171200}.s-pink{background:var(--pink);color:#2b0016}.s-cyan{background:var(--cyan);color:#00222b}.s-violet{background:var(--violet);color:#fff}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:600px}
+@media(max-width:520px){.feat{grid-template-columns:1fr}}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.feat h3{font-size:16px;margin-bottom:6px}.feat p{color:var(--muted);font-size:14px;line-height:1.5}
+.rate-table{margin-top:14px;max-width:600px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.rate-table h3{margin-bottom:12px}
+.rate-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.rate-row:last-child{border:none}.rate-row b{color:var(--lime)}
+.disclaimer{margin-top:18px;max-width:600px;font-size:13px;color:var(--muted);border:1.5px dashed rgba(255,176,32,.5);background:rgba(255,176,32,.07);padding:14px 16px;border-radius:16px;line-height:1.55}
+/* PHONE */
+.phone{width:min(400px,100%);margin:0 auto;background:#0a0716;border:2px solid rgba(255,255,255,.14);border-radius:44px;padding:12px;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 8px rgba(139,92,246,.08);position:sticky;top:20px}
+.screen{background:linear-gradient(180deg,var(--bg2),#120d26);border-radius:34px;min-height:720px;max-height:820px;overflow-y:auto;padding:20px 18px 92px;position:relative;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.notch{width:110px;height:24px;background:#0a0716;border-radius:0 0 16px 16px;margin:-20px auto 14px}
+.view{display:none;animation:fade .3s ease}.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.greet{font-size:14px;color:var(--muted)} .greet b{color:var(--ink);font-size:19px;display:block}
+.vault{margin:16px 0;background:linear-gradient(135deg,#2a1d5e,#3b1470 55%,#5b1a6e);border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:20px;position:relative;overflow:hidden}
+.vault::after{content:"🪙";position:absolute;right:-8px;top:-18px;font-size:104px;opacity:.16;transform:rotate(18deg)}
+.vault .lbl{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#cfc4ff}
+.vault .coins{font-size:46px;font-weight:900;letter-spacing:-1px;margin:4px 0}
+.vault .coins small{font-size:18px;color:var(--lime)}
+.vault .worth{color:#e7e0ff;font-size:15px}.vault .worth b{color:var(--lime)}
+.progress{height:10px;background:rgba(255,255,255,.16);border-radius:99px;margin:14px 0 8px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),var(--cyan));border-radius:99px;transition:width .6s ease}
+.vault .goal{font-size:13px;color:#cfc4ff}
+.btn{display:block;width:100%;border:none;cursor:pointer;font-weight:900;font-size:16px;padding:16px;border-radius:18px;transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.98)}
+.btn-lime{background:var(--lime);color:#171200}.btn-lime:hover{filter:brightness(1.07)}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--ink);border:1.5px solid var(--line)}
+.btn-pink{background:var(--pink);color:#2b0016}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.sec-title{font-size:17px;font-weight:900;margin:22px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.sec-title small{color:var(--muted);font-weight:600;font-size:12px}
+.merchants{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.merchant{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 6px;text-align:center;cursor:pointer;transition:.15s;color:var(--ink);font-family:inherit}
+.merchant:hover{border-color:var(--lime);transform:translateY(-2px)}
+.merchant .emo{font-size:28px;display:block;margin-bottom:6px}
+.merchant .nm{font-size:12px;font-weight:800;line-height:1.25}
+.merchant .rt{font-size:11px;color:var(--lime);font-weight:800;margin-top:3px}
+.txn{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin-bottom:9px}
+.txn .l{display:flex;gap:12px;align-items:center}.txn .emo{font-size:24px}
+.txn .t{font-weight:800;font-size:15px}.txn .d{color:var(--muted);font-size:12px;margin-top:2px}
+.txn .amt{text-align:right;font-weight:900}.txn .earn{color:var(--lime);font-size:13px;font-weight:800}
+.empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px;line-height:1.6}
+/* forms */
+label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:16px 0 7px;letter-spacing:.4px}
+input,select{width:100%;background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:14px;padding:14px;font-size:16px;font-family:inherit;outline:none}
+input:focus,select:focus{border-color:var(--lime)}
+.upload{border:2px dashed rgba(198,255,61,.45);border-radius:18px;padding:22px;text-align:center;cursor:pointer;background:rgba(198,255,61,.05)}
+.upload:hover{background:rgba(198,255,61,.1)}
+.upload img{max-width:100%;border-radius:12px;margin-top:12px}
+.scanbar{height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin:14px 0;display:none}
+.scanbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--lime));transition:width .3s}
+.checks{font-size:14px;line-height:2;color:var(--muted)} .checks .ok{color:var(--lime);font-weight:800}
+/* student card */
+.stucard{background:linear-gradient(120deg,var(--lime),#7ee787 45%,var(--cyan));color:#0c1a00;border-radius:24px;padding:20px;position:relative;overflow:hidden;transform:rotate(-1.2deg);box-shadow:0 18px 40px rgba(198,255,61,.22)}
+.stucard::after{content:"CAMPUSCOINS";position:absolute;right:-6px;bottom:2px;font-weight:900;font-size:30px;opacity:.14;letter-spacing:1px}
+.stucard .brand{font-weight:900;font-size:15px;letter-spacing:1px}
+.stucard .name{font-size:26px;font-weight:900;margin:14px 0 2px}
+.stucard .meta{font-size:14px;font-weight:700;opacity:.85;line-height:1.55}
+.badge-verified{display:inline-block;background:#0c1a00;color:var(--lime);font-weight:900;font-size:12px;padding:5px 11px;border-radius:999px;margin-top:12px}
+/* pin */
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:22px 0}
+.pin-dots i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--muted);transition:.15s}
+.pin-dots i.filled{background:var(--lime);border-color:var(--lime);transform:scale(1.15)}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:280px;margin:0 auto}
+.pinpad button{background:var(--card2);border:1.5px solid var(--line);color:var(--ink);font-size:24px;font-weight:900;padding:18px 0;border-radius:18px;cursor:pointer;font-family:inherit}
+.pinpad button:active{background:var(--violet)}
+.amount-big{font-size:52px;font-weight:900;text-align:center;letter-spacing:-1px;margin:10px 0 2px}
+.earn-preview{text-align:center;color:var(--lime);font-weight:800;margin-bottom:8px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.chip{background:var(--card2);border:1.5px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:var(--lime)}
+/* vouchers */
+.voucher{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1.5px dashed rgba(255,92,168,.5);border-radius:18px;padding:16px;margin-bottom:11px}
+.voucher h4{font-size:16px}.voucher p{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45}
+.voucher .cost{color:var(--pink);font-weight:900;white-space:nowrap}
+.voucher button{background:var(--pink);color:#2b0016;border:none;font-weight:900;padding:11px 16px;border-radius:13px;cursor:pointer;font-family:inherit}
+.voucher button:disabled{opacity:.4;cursor:not-allowed}
+/* leaderboard */
+.lb-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 15px;margin-bottom:9px}
+.lb-row.me{border-color:var(--lime);background:rgba(198,255,61,.07)}
+.lb-rank{font-weight:900;font-size:18px;width:34px}.lb-name{flex:1;font-weight:800}.lb-name small{display:block;color:var(--muted);font-weight:600}
+.lb-coins{color:var(--lime);font-weight:900}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.bar i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--lime),var(--violet));min-height:5px;transition:height .6s}
+.bar span{font-size:11px;color:var(--muted);font-weight:700}
+/* bottom nav */
+.bottomnav{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(23,17,46,.92);backdrop-filter:blur(12px);border:1.5px solid var(--line);border-radius:24px;display:flex;padding:8px;z-index:5}
+.bottomnav button{flex:1;background:none;border:none;color:var(--muted);font-family:inherit;font-weight:800;font-size:11px;padding:9px 0;border-radius:17px;cursor:pointer}
+.bottomnav button .emo{display:block;font-size:21px;margin-bottom:2px}
+.bottomnav button.active{background:var(--lime);color:#171200}
+/* toast + confetti */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,90px);background:var(--lime);color:#171200;font-weight:900;padding:15px 22px;border-radius:16px;z-index:50;transition:transform .35s cubic-bezier(.2,1.4,.4,1);max-width:92vw;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.toast.show{transform:translate(-50%,0)}
+.toast.err{background:var(--pink);color:#2b0016}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.success-emo{font-size:76px;text-align:center;margin:26px 0 8px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+.center{text-align:center}.muted{color:var(--muted);line-height:1.6}
+footer{margin-top:56px;color:var(--muted);font-size:14px;text-align:center;line-height:1.8}
+.qr{width:168px;height:168px;margin:16px auto;background:#fff;border-radius:20px;display:grid;place-items:center;padding:14px}
+.qr svg{width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><div class="coin-badge">C</div>Campus<span>Coins</span></div>
+    <div class="pill">🎓 Student-verified rewards wallet · <b>Prototype demo</b></div>
+  </header>
+
+  <div class="hero">
+    <section>
+      <h1>Pay like normal.<br><span class="hl">Stack coins.</span><br><span class="hl2">Cash them out.</span></h1>
+      <p class="sub">Verify your college ID once, pay at campus merchants, and earn CampusCoins on every transaction. Sum them up and convert — <b style="color:var(--ink)">10 coins = ₹1</b> — into wallet balance or vouchers.</p>
+      <div class="stickers">
+        <span class="sticker s-lime">🪪 ID-verified students only</span>
+        <span class="sticker s-pink">🪙 Coins on every pay</span>
+        <span class="sticker s-cyan">🔐 PIN protected</span>
+        <span class="sticker s-violet">🏆 Campus leaderboard</span>
+      </div>
+      <div class="feat">
+        <div><h3>🪪 Student ID verification</h3><p>Upload your college ID — simulated OCR checks name, college, roll number and validity before your student card unlocks.</p></div>
+        <div><h3>🛡️ Anti-fraud engine</h3><p>Daily coin caps, duplicate-transaction detection, velocity limits and PIN lockout keep farming in check.</p></div>
+        <div><h3>🎟️ Coins → real value</h3><p>Convert coins to wallet rupees or grab canteen, print and recharge vouchers from the store.</p></div>
+        <div><h3>📊 Insights & leaderboard</h3><p>See where your coins come from and flex your rank against other students on campus.</p></div>
+      </div>
+      <div class="rate-table">
+        <h3>🪙 Coin earn rates</h3>
+        <div class="rate-row"><span>📚 Study & books</span><b>8% back in coins</b></div>
+        <div class="rate-row"><span>🍔 Food & canteen</span><b>5% back in coins</b></div>
+        <div class="rate-row"><span>🚌 Travel</span><b>3% back in coins</b></div>
+        <div class="rate-row"><span>🛍️ Shopping</span><b>2% back in coins</b></div>
+        <div class="rate-row"><span>💡 Bills & recharge</span><b>1% back in coins</b></div>
+        <div class="rate-row"><span>💱 Conversion</span><b>10 coins = ₹1</b></div>
+      </div>
+      <div class="disclaimer">⚠️ <b>Simulated prototype.</b> CampusCoins is a student project demo — no real money, no real UPI, no bank connection. Balances and coins exist only in your browser (localStorage). A real launch would need RBI/NPCI licensing and a banking partner.</div>
+    </section>
+
+    <!-- APP -->
+    <div class="phone"><div class="screen" id="screen">
+      <div class="notch"></div>
+
+      <!-- VERIFY -->
+      <section class="view" id="view-verify">
+        <p class="greet">Welcome to CampusCoins<b>Verify your student ID 🎓</b></p>
+        <p class="muted" style="margin-top:8px;font-size:14px">Only verified students earn coins. This takes 30 seconds.</p>
+        <label>Full name (as on ID)</label><input id="f-name" placeholder="e.g. Md. Albar Hamid" autocomplete="name">
+        <label>College / University</label><input id="f-college" placeholder="e.g. BIT Mesra, Patna Campus">
+        <label>Roll number</label><input id="f-roll" placeholder="e.g. BTECH/15139/23">
+        <label>Graduation year</label>
+        <select id="f-year"><option>2026</option><option selected>2027</option><option>2028</option><option>2029</option><option>2030</option></select>
+        <label>College ID photo</label>
+        <div class="upload" id="upload-box">
+          <div style="font-size:34px">🪪</div>
+          <b>Tap to upload ID card</b>
+          <p class="muted" style="font-size:13px">Simulated OCR — image never leaves your device</p>
+          <img id="id-preview" alt="" style="display:none">
+        </div>
+        <input type="file" id="f-idfile" accept="image/*" hidden>
+        <div class="scanbar" id="scanbar"><i id="scanfill"></i></div>
+        <div class="checks" id="checks"></div>
+        <button class="btn btn-lime" id="btn-verify" style="margin-top:18px">Verify me →</button>
+        <button class="btn btn-ghost" id="btn-demo" style="margin-top:10px">⚡ One-tap demo student</button>
+      </section>
+
+      <!-- HOME -->
+      <section class="view" id="view-home">
+        <p class="greet">Yo, <b id="greet-name">Student</b></p>
+        <div class="vault">
+          <div class="lbl">Coin Vault</div>
+          <div class="coins"><span id="vault-coins">0</span> <small>coins</small></div>
+          <div class="worth">Worth <b id="vault-worth">₹0</b> · Wallet <b id="wallet-bal">₹0</b></div>
+          <div class="progress"><i id="goal-bar" style="width:0%"></i></div>
+          <div class="goal" id="goal-text">Goal: 500 coins = ₹50 cashback</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-lime" onclick="go('pay')">📷 Scan &amp; Pay</button>
+          <button class="btn btn-ghost" onclick="go('convert')">💱 Convert</button>
+        </div>
+        <div class="sec-title">Campus merchants <small>tap to pay · earn coins</small></div>
+        <div class="merchants" id="merchants"></div>
+        <div class="sec-title">Recent activity</div>
+        <div id="recent"></div>
+      </section>
+
+      <!-- PAY -->
+      <section class="view" id="view-pay">
+        <p class="greet">Scan &amp; Pay<b id="pay-merchant">Pick a merchant</b></p>
+        <div class="qr" id="qr-box" aria-label="Mock QR code"></div>
+        <p class="center muted" style="font-size:13px" id="pay-cat">Mock QR · simulated payment</p>
+        <div class="merchants" id="pay-merchants" style="margin-top:16px"></div>
+        <label>Amount (₹)</label>
+        <input id="pay-amount" type="number" min="1" max="10000" placeholder="e.g. 200" inputmode="numeric">
+        <div class="chips">
+          <button class="chip" onclick="setAmt(50)">₹50</button>
+          <button class="chip" onclick="setAmt(100)">₹100</button>
+          <button class="chip" onclick="setAmt(200)">₹200</button>
+          <button class="chip" onclick="setAmt(500)">₹500</button>
+        </div>
+        <p class="earn-preview" id="earn-preview">You'll earn 0 coins 🪙</p>
+        <button class="btn btn-lime" id="btn-pay">Pay now →</button>
+      </section>
+
+      <!-- PIN -->
+      <section class="view" id="view-pin">
+        <p class="greet center" style="margin-top:20px">Enter your 4-digit PIN<b id="pin-sub">Confirm payment</b></p>
+        <div class="amount-big" id="pin-amount">₹0</div>
+        <p class="earn-preview" id="pin-earn"></p>
+        <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>
+        <div class="pinpad" id="pinpad"></div>
+        <p class="center muted" style="font-size:13px;margin-top:16px">Demo PIN: <b style="color:var(--lime)">1234</b> · 3 wrong tries = lockout 🛡️</p>
+        <button class="btn btn-ghost" style="margin-top:14px" onclick="go('pay')">Cancel</button>
+      </section>
+
+      <!-- SUCCESS -->
+      <section class="view" id="view-success">
+        <div class="success-emo">🎉</div>
+        <h2 class="center" style="font-size:28px">Payment done!</h2>
+        <p class="center muted" id="success-text" style="margin:12px 0 22px"></p>
+        <button class="btn btn-lime" onclick="go('home')">Back to vault</button>
+        <button class="btn btn-ghost" style="margin-top:10px" onclick="go('convert')">Convert my coins 💱</button>
+      </section>
+
+      <!-- CONVERT -->
+      <section class="view" id="view-convert">
+        <p class="greet">Coin Vault<b>Convert &amp; redeem 💱</b></p>
+        <div class="vault">
+          <div class="lbl">Available coins</div>
+          <div class="coins"><span id="conv-coins">0</span> <small>coins</small></div>
+          <div class="worth">10 coins = ₹1 · Wallet balance <b id="conv-wallet">₹0</b></div>
+        </div>
+        <label>Coins to convert</label>
+        <input id="conv-amount" type="number" min="10" step="10" placeholder="e.g. 500" inputmode="numeric">
+        <p class="earn-preview" id="conv-preview" style="margin-top:12px">You'll get ₹0</p>
+        <button class="btn btn-lime" id="btn-convert">Convert to wallet ₹</button>
+        <div class="sec-title">Voucher store <small>spend coins, save cash</small></div>
+        <div id="vouchers"></div>
+        <div class="sec-title">My vouchers</div>
+        <div id="my-vouchers"></div>
+      </section>
+
+      <!-- CARD -->
+      <section class="view" id="view-card">
+        <p class="greet">Your identity<b>Student card 🪪</b></p>
+        <div style="margin:18px 0" id="stucard-slot"></div>
+        <div class="sec-title">Verification</div>
+        <div class="checks" id="card-checks"></div>
+        <div class="sec-title">Insights <small>coins earned · last 7 days</small></div>
+        <div class="bars" id="insight-bars"></div>
+        <div class="sec-title">Campus leaderboard <small>top coin stackers</small></div>
+        <div id="leaderboard"></div>
+        <button class="btn btn-ghost" id="btn-reset" style="margin-top:18px">↺ Reset demo data</button>
+      </section>
+
+      <!-- HISTORY -->
+      <section class="view" id="view-history">
+        <p class="greet">All activity<b>History 🧾</b></p>
+        <div id="history-list" style="margin-top:16px"></div>
+      </section>
+
+      <nav class="bottomnav" id="bottomnav">
+        <button data-view="home"><span class="emo">🏠</span>Home</button>
+        <button data-view="pay"><span class="emo">📷</span>Pay</button>
+        <button data-view="convert"><span class="emo">💱</span>Convert</button>
+        <button data-view="history"><span class="emo">🧾</span>History</button>
+        <button data-view="card"><span class="emo">🪪</span>Card</button>
+      </nav>
+    </div></div>
+  </div>
+
+  <footer>
+    Built by <b style="color:var(--ink)">Md. Albar Hamid</b> · BIT Mesra Patna · B.Tech CSE 2027<br>
+    Simulated prototype — no real money moves. Coins live in your browser only.
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+"use strict";
+/* ============ CampusCoins — simulated prototype, no real money ============ */
+const RATES = { study:.08, food:.05, travel:.03, shopping:.02, bills:.01 };
+const MERCHANTS = [
+  {id:"canteen", name:"Campus Canteen", emo:"🍔", cat:"food"},
+  {id:"books",   name:"Book Store",     emo:"📚", cat:"study"},
+  {id:"print",   name:"Print Hub",      emo:"🖨️", cat:"study"},
+  {id:"bus",     name:"City Bus",       emo:"🚌", cat:"travel"},
+  {id:"cafe",    name:"Brew Corner",    emo:"☕", cat:"food"},
+  {id:"store",   name:"Campus Store",   emo:"🛍️", cat:"shopping"},
+  {id:"recharge",name:"Recharge",       emo:"📱", cat:"bills"},
+  {id:"gym",     name:"Gym Fees",       emo:"🏋️", cat:"bills"},
+];
+const VOUCHERS = [
+  {id:"v1", title:"🍔 ₹50 off Canteen", desc:"Min. order ₹149 at Campus Canteen", cost:400},
+  {id:"v2", title:"🖨️ Free 50 prints", desc:"At Print Hub, black & white", cost:300},
+  {id:"v3", title:"☕ Buy 1 Get 1 Coffee", desc:"Brew Corner, weekdays", cost:250},
+  {id:"v4", title:"📱 ₹30 recharge cashback", desc:"Any prepaid recharge", cost:500},
+  {id:"v5", title:"📚 15% off Books", desc:"Book Store, up to ₹200 off", cost:800},
+];
+const DAILY_COIN_CAP = 300, DEMO_PIN = "1234", KEY = "campuscoins-v1";
+let S = load() || { user:null, coins:0, wallet:0, txns:[], myVouchers:[], pinFails:0, lockedUntil:0 };
+let selected = MERCHANTS[0], pinBuf = "", pendingPay = null;
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg, err){ const t=$("toast"); t.textContent=msg; t.className="toast show"+(err?" err":""); setTimeout(()=>t.className="toast",3200); }
+function confetti(){ const c=$("confetti"), cols=["#c6ff3d","#ff5ca8","#38e1ff","#8b5cf6","#ffb020"];
+  for(let i=0;i<70;i++){ const p=document.createElement("i"); p.style.left=Math.random()*100+"vw";
+    p.style.background=cols[i%cols.length]; p.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    p.style.animationDelay=(Math.random()*.4)+"s"; c.appendChild(p); setTimeout(()=>p.remove(),3800); } }
+function coinsFor(amount, cat){ return Math.floor(amount * (RATES[cat]||.01) * 10); } /* ₹200 food 5% -> 100 coins = ₹10 */
+function todayCoins(){ const d=new Date().toDateString();
+  return S.txns.filter(t=>t.type==="pay" && new Date(t.ts).toDateString()===d).reduce((a,t)=>a+t.coins,0); }
+
+/* ---- navigation ---- */
+function go(view){
+  if(!S.user && view!=="verify"){ view="verify"; }
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+view));
+  document.querySelectorAll("#bottomnav button").forEach(b=>b.classList.toggle("active", b.dataset.view===view));
+  $("bottomnav").style.display = S.user ? "flex" : "none";
+  $("screen").scrollTop = 0; render();
+}
+document.querySelectorAll("#bottomnav button").forEach(b=>b.onclick=()=>go(b.dataset.view));
+
+/* ---- verification (simulated OCR) ---- */
+$("upload-box").onclick=()=>$("f-idfile").click();
+$("f-idfile").onchange=e=>{ const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ const img=$("id-preview"); img.src=r.result; img.style.display="block"; };
+  r.readAsDataURL(f); toast("ID photo added 🪪 (stays on your device)"); };
+
+function verify(user){
+  const steps=["Reading ID card (simulated OCR)…","Matching name & roll number…","Checking college & validity…","Duplicate-account check…"];
+  $("scanbar").style.display="block"; $("checks").innerHTML=""; $("btn-verify").disabled=true;
+  let i=0;
+  const tick=()=>{ if(i<steps.length){ $("scanfill").style.width=((i+1)/steps.length*100)+"%";
+      $("checks").innerHTML += `<div><span class="ok">✓</span> ${steps[i]}</div>`; i++; setTimeout(tick,520); }
+    else{ S.user=user; if(!S.txns.length){ S.coins+=100;
+        S.txns.unshift({type:"bonus",title:"Welcome bonus 🎁",amount:0,coins:100,ts:Date.now()}); }
+      save(); $("btn-verify").disabled=false; confetti();
+      toast("Verified! +100 welcome coins 🪙"); go("home"); } };
+  tick();
+}
+$("btn-verify").onclick=()=>{
+  const name=$("f-name").value.trim(), college=$("f-college").value.trim(), roll=$("f-roll").value.trim(), year=$("f-year").value;
+  if(name.length<3) return toast("Enter your full name as on ID",1);
+  if(college.length<3) return toast("Enter your college name",1);
+  if(roll.length<3) return toast("Enter your roll number",1);
+  verify({name,college,roll,year,verifiedAt:Date.now()});
+};
+$("btn-demo").onclick=()=>{ $("f-name").value="Md. Albar Hamid"; $("f-college").value="BIT Mesra, Patna Campus";
+  $("f-roll").value="BTECH/15139/23"; $("f-year").value="2027"; $("btn-verify").click(); };
+
+/* ---- pay flow ---- */
+function merchantBtn(m){ return `<button class="merchant" onclick="pickMerchant('${m.id}')">
+  <span class="emo">${m.emo}</span><span class="nm">${esc(m.name)}</span>
+  <span class="rt">${Math.round(RATES[m.cat]*100)}% coins</span></button>`; }
+window.pickMerchant=id=>{ selected=MERCHANTS.find(m=>m.id===id)||MERCHANTS[0]; go("pay"); };
+window.setAmt=v=>{ $("pay-amount").value=v; updateEarn(); };
+function updateEarn(){ const amt=parseFloat($("pay-amount").value)||0;
+  $("earn-preview").textContent = amt>0 ? `You'll earn ${coinsFor(amt,selected.cat)} coins 🪙 (worth ₹${(coinsFor(amt,selected.cat)/10).toFixed(0)})` : "You'll earn 0 coins 🪙"; }
+$("pay-amount").oninput=updateEarn;
+
+$("btn-pay").onclick=()=>{
+  const amt=parseFloat($("pay-amount").value)||0;
+  if(amt<1) return toast("Enter an amount first",1);
+  if(amt>10000) return toast("Demo limit is ₹10,000 per payment",1);
+  /* anti-fraud: duplicate + velocity */
+  const now=Date.now();
+  const dup=S.txns.some(t=>t.type==="pay"&&t.merchant===selected.id&&t.amount===amt&&now-t.ts<60000);
+  if(dup) return toast("🛡️ Duplicate payment blocked — same amount & merchant within 1 min",1);
+  const recent=S.txns.filter(t=>t.type==="pay"&&now-t.ts<60000).length;
+  if(recent>=3) return toast("🛡️ Velocity limit — too many payments in 1 minute",1);
+  if(now<S.lockedUntil) return toast("🔒 PIN locked. Try again in a bit.",1);
+  pendingPay={merchant:selected, amount:amt, coins:coinsFor(amt,selected.cat)};
+  pinBuf=""; renderPin();
+  $("pin-amount").textContent="₹"+amt.toLocaleString("en-IN");
+  $("pin-sub").textContent="Pay "+selected.name;
+  $("pin-earn").textContent=`+${pendingPay.coins} coins on success 🪙`;
+  go("pin");
+};
+/* pin pad */
+(function(){ const pad=$("pinpad");
+  ["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(k=>{
+    const b=document.createElement("button"); b.textContent=k; if(!k)b.style.visibility="hidden";
+    b.onclick=()=>pinKey(k); pad.appendChild(b); }); })();
+function renderPin(){ document.querySelectorAll("#pin-dots i").forEach((d,i)=>d.classList.toggle("filled", i<pinBuf.length)); }
+function pinKey(k){
+  if(k==="⌫") pinBuf=pinBuf.slice(0,-1);
+  else if(pinBuf.length<4) pinBuf+=k;
+  renderPin();
+  if(pinBuf.length===4) setTimeout(checkPin,220);
+}
+function checkPin(){
+  if(pinBuf!==DEMO_PIN){ S.pinFails++; pinBuf=""; renderPin();
+    if(S.pinFails>=3){ S.lockedUntil=Date.now()+60000; S.pinFails=0; save();
+      toast("🔒 3 wrong PINs — locked for 1 minute",1); go("home"); }
+    else toast(`Wrong PIN (${S.pinFails}/3)`,1);
+    return; }
+  S.pinFails=0;
+  let earn=pendingPay.coins;
+  const capLeft=Math.max(0, DAILY_COIN_CAP-todayCoins());
+  if(earn>capLeft){ earn=capLeft; }
+  S.coins+=earn;
+  S.txns.unshift({type:"pay",merchant:pendingPay.merchant.id,title:pendingPay.merchant.name,
+    emo:pendingPay.merchant.emo,cat:pendingPay.merchant.cat,amount:pendingPay.amount,coins:earn,ts:Date.now()});
+  save(); confetti();
+  $("success-text").innerHTML=`Paid <b style="color:var(--ink)">₹${pendingPay.amount.toLocaleString("en-IN")}</b> to ${esc(pendingPay.merchant.name)}<br>
+    <b style="color:var(--lime);font-size:20px">+${earn} coins 🪙</b>${earn<pendingPay.coins?'<br><small>Daily coin cap reached (anti-fraud)</small>':""}<br>
+    Vault balance: ${S.coins.toLocaleString("en-IN")} coins = ₹${Math.floor(S.coins/10)}`;
+  pendingPay=null; go("success");
+}
+
+/* ---- convert & vouchers ---- */
+$("conv-amount").oninput=()=>{ const c=parseInt($("conv-amount").value)||0;
+  $("conv-preview").textContent=`You'll get ₹${Math.floor(c/10)}${c%10?` (${c%10} coins left over)`:""}`; };
+$("btn-convert").onclick=()=>{
+  const c=parseInt($("conv-amount").value)||0;
+  if(c<10) return toast("Minimum conversion is 10 coins = ₹1",1);
+  if(c>S.coins) return toast("Not enough coins in vault",1);
+  const rupees=Math.floor(c/10), used=rupees*10;
+  S.coins-=used; S.wallet+=rupees;
+  S.txns.unshift({type:"convert",title:"Coins → Wallet 💱",amount:rupees,coins:-used,ts:Date.now()});
+  save(); confetti(); toast(`Converted ${used} coins → ₹${rupees} wallet balance 🎉`); render();
+};
+window.redeem=id=>{ const v=VOUCHERS.find(x=>x.id===id);
+  if(S.coins<v.cost) return toast("Not enough coins for this voucher",1);
+  S.coins-=v.cost; const code="CC-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  S.myVouchers.unshift({...v,code,ts:Date.now()});
+  S.txns.unshift({type:"voucher",title:v.title,amount:0,coins:-v.cost,ts:Date.now()});
+  save(); confetti(); toast("Voucher unlocked 🎟️ Code: "+code); render(); };
+
+/* ---- render ---- */
+function txnHTML(t){ const d=new Date(t.ts).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+  const right = t.type==="pay" ? `<div class="amt">−₹${t.amount}<div class="earn">+${t.coins} coins 🪙</div></div>`
+    : t.type==="convert" ? `<div class="amt">+₹${t.amount}<div class="earn">${t.coins} coins</div></div>`
+    : `<div class="amt"><div class="earn">${t.coins>0?"+":""}${t.coins} coins 🪙</div></div>`;
+  return `<div class="txn"><div class="l"><span class="emo">${t.emo||"🪙"}</span>
+    <div><div class="t">${esc(t.title)}</div><div class="d">${d}</div></div></div>${right}</div>`; }
+
+function render(){
+  $("merchants").innerHTML=MERCHANTS.map(merchantBtn).join("");
+  $("pay-merchants").innerHTML=MERCHANTS.map(merchantBtn).join("");
+  $("pay-merchant").textContent=selected.emo+" "+selected.name;
+  $("pay-cat").textContent=`${selected.cat} · earn ${Math.round(RATES[selected.cat]*100)}% back in coins · mock QR`;
+  drawQR(selected.id);
+  if(!S.user) return;
+  const first=S.user.name.split(" ")[0];
+  $("greet-name").textContent=first+" 👋";
+  $("vault-coins").textContent=S.coins.toLocaleString("en-IN");
+  $("vault-worth").textContent="₹"+Math.floor(S.coins/10);
+  $("wallet-bal").textContent="₹"+S.wallet.toLocaleString("en-IN");
+  const pct=Math.min(100,S.coins/500*100);
+  $("goal-bar").style.width=pct+"%";
+  $("goal-text").textContent=S.coins>=500?"🎯 Goal smashed — 500+ coins! Convert or grab a voucher":
+    `Goal: 500 coins = ₹50 cashback · ${500-S.coins} to go`;
+  $("recent").innerHTML=S.txns.slice(0,4).map(txnHTML).join("")||`<div class="empty">No activity yet.<br>Pay a merchant and stack your first coins 🪙</div>`;
+  $("history-list").innerHTML=S.txns.map(txnHTML).join("")||`<div class="empty">Nothing here yet 🧾</div>`;
+  $("conv-coins").textContent=S.coins.toLocaleString("en-IN");
+  $("conv-wallet").textContent="₹"+S.wallet.toLocaleString("en-IN");
+  $("vouchers").innerHTML=VOUCHERS.map(v=>`<div class="voucher"><div><h4>${v.title}</h4><p>${v.desc}</p>
+    <p class="cost">${v.cost} coins</p></div>
+    <button ${S.coins<v.cost?"disabled":""} onclick="redeem('${v.id}')">Redeem</button></div>`).join("");
+  $("my-vouchers").innerHTML=S.myVouchers.map(v=>`<div class="voucher"><div><h4>${v.title}</h4>
+    <p>Code: <b style="color:var(--lime)">${v.code}</b></p></div><span class="cost">✓ Active</span></div>`).join("")
+    ||`<div class="empty">No vouchers yet — redeem coins above 🎟️</div>`;
+  $("stucard-slot").innerHTML=`<div class="stucard"><div class="brand">🪙 CAMPUSCOINS STUDENT</div>
+    <div class="name">${esc(S.user.name)}</div>
+    <div class="meta">${esc(S.user.college)}<br>Roll: ${esc(S.user.roll)} · Class of ${esc(S.user.year)}</div>
+    <span class="badge-verified">✓ ID VERIFIED</span></div>`;
+  $("card-checks").innerHTML=`<div><span class="ok">✓</span> College ID verified (simulated OCR)</div>
+    <div><span class="ok">✓</span> Roll number matched</div>
+    <div><span class="ok">✓</span> Daily coin cap: ${todayCoins()}/${DAILY_COIN_CAP} used today</div>
+    <div><span class="ok">✓</span> PIN protection active</div>`;
+  /* insights: last 7 days */
+  const days=[...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-(6-i));
+    const label=d.toLocaleDateString("en-IN",{weekday:"narrow"});
+    const sum=S.txns.filter(t=>t.coins>0&&new Date(t.ts).toDateString()===d.toDateString()).reduce((a,t)=>a+t.coins,0);
+    return {label,sum}; });
+  const max=Math.max(50,...days.map(d=>d.sum));
+  $("insight-bars").innerHTML=days.map(d=>`<div class="bar"><i style="height:${Math.max(5,d.sum/max*100)}%"></i><span>${d.label}</span></div>`).join("");
+  /* leaderboard (demo peers + you) */
+  const peers=[{name:"Aarav S.",college:"BIT Mesra",coins:2840},{name:"Priya K.",college:"NIFT Patna",coins:2310},
+    {name:"Rohan M.",college:"IIT Patna",coins:1975},{name:"Sneha D.",college:"AIIMS Patna",coins:1540},
+    {name:S.user.name+" (You)",college:S.user.college,coins:S.coins,me:true}].sort((a,b)=>b.coins-a.coins);
+  const medals=["🥇","🥈","🥉","4","5"];
+  $("leaderboard").innerHTML=peers.map((p,i)=>`<div class="lb-row ${p.me?"me":""}">
+    <span class="lb-rank">${medals[i]}</span><span class="lb-name">${esc(p.name)}<small>${esc(p.college)}</small></span>
+    <span class="lb-coins">${p.coins.toLocaleString("en-IN")} 🪙</span></div>`).join("");
+  updateEarn();
+}
+function drawQR(seed){ /* deterministic mock QR pattern */
+  let h=0; for(const c of seed) h=(h*31+c.charCodeAt(0))>>>0;
+  const rnd=()=>{ h=(h*1103515245+12345)>>>0; return h/4294967296; };
+  let cells=""; const N=21, s=100/N;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const corner=(x<7&&y<7)||(x>=N-7&&y<7)||(x<7&&y>=N-7);
+    let on;
+    if(corner){ const cx=x<7?x:x-(N-7), cy=y<7?y:y-(N-7);
+      on=(cx===0||cx===6||cy===0||cy===6)||(cx>=2&&cx<=4&&cy>=2&&cy<=4); }
+    else on=rnd()>.52;
+    if(on) cells+=`<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}"/>`; }
+  $("qr-box").innerHTML=`<svg viewBox="0 0 100 100" fill="#14102a">${cells}</svg>`;
+}
+$("btn-reset").onclick=()=>{ if(confirm("Reset all demo data?")){ localStorage.removeItem(KEY);
+  S={user:null,coins:0,wallet:0,txns:[],myVouchers:[],pinFails:0,lockedUntil:0}; go("verify"); toast("Demo reset ↺"); } };
+
+go(S.user ? "home" : "verify");
+</script>
+</body>
+</html>
